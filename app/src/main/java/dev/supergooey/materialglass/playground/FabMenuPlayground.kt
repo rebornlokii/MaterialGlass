@@ -18,10 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import dev.supergooey.materialglass.components.GlassFabMenu
-import dev.supergooey.materialglass.components.GlassFabMenuDefaults
-import dev.supergooey.materialglass.components.GlassFabMenuItem
-import dev.supergooey.materialglass.components.GlassFabSize
+import com.materialglass.components.GlassFabMenu
+import com.materialglass.components.GlassFabMenuDefaults
+import com.materialglass.components.GlassFabMenuItem
+import com.materialglass.components.GlassFabSize
 import dev.supergooey.materialglass.ui.theme.ThemeSettings
 import kotlin.math.roundToInt
 

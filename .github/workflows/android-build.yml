@@ -1,0 +1,25 @@
+name: Android build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Build library AARs and demo app
+        run: ./gradlew :glass:assembleRelease :components:assembleRelease :app:assembleDebug
+      - name: Verify Maven publishing
+        run: ./gradlew :glass:publishToMavenLocal :components:publishToMavenLocal
+      - name: Show published artifacts
+        run: |
+          find ~/.m2/repository/com/materialglass -type f | sort
+          echo "--- components POM ---"
+          cat ~/.m2/repository/com/materialglass/components/0.1.0/components-0.1.0.pom

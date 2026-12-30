@@ -1,30 +1,36 @@
 # Material Glass: guide for agents
 
 Liquid glass components for Material 3 Expressive in Jetpack Compose, plus a
-sample app. One Gradle module (`:app`); the library-shaped code and the
-sample live in separate packages under `dev.supergooey.materialglass`.
+sample app. The renderer lives in the `:glass` Android library module, the
+Material glass components live in the `:components` Android library module,
+and the demo app (scenes + playground) lives in `:app`. Both libraries publish
+Maven artifacts (`com.materialglass:glass` and `com.materialglass:components`,
+see their `build.gradle.kts`).
 
 ## Layout
 
-| Package | What's there | Depends on |
+| Module / package | What's there | Depends on |
 |---|---|---|
-| `glass/` | The rendering engine: `GlassScope`, `Modifier.glass`, `GlassGroup`, `GlassAppearance`, the AGSL shader | Compose only |
-| `components/` | The glass components (`Glass*.kt`) and the shared press geometry (`PressShape`, `PressSpring`) | `glass/` |
-| `ui/theme/` | `MaterialGlassTheme`, the shared `ThemeSettings` + `SharedTheme`, seeds, type | Material Kolor |
-| `playground/` | One tuning page per component (`*Playground.kt`), built on `ComponentPlayground` and the controls in `Controls.kt` | everything above |
-| `scenes/` | The landing screen, the four prototypes (`*Scene.kt`), the all-components lineup, and the registry in `Scenes.kt` | everything above |
+| `:glass` (`com.materialglass.glass`) | The rendering engine: `GlassEffect`, `Modifier.glass`, `GlassConfig`, and the AGSL shader | Compose only |
+| `:components` (`com.materialglass.components`) | The glass components (`Glass*.kt`) and the shared press geometry (`PressShape`, `PressSpring`) | `:glass` (api), Material 3, icons |
+| `:app` · `ui/theme/` | `MaterialGlassTheme`, the shared `ThemeSettings` + `SharedTheme`, seeds, type | Material Kolor |
+| `:app` · `playground/` | One tuning page per component (`*Playground.kt`), built on `ComponentPlayground` and the controls in `Controls.kt` | everything above |
+| `:app` · `scenes/` | The landing screen, the four prototypes (`*Scene.kt`), the all-components lineup, and the registry in `Scenes.kt` | everything above |
 
-Keep that direction: `glass/` and `components/` never import from
-`playground/`, `scenes/` or `ui/theme/`.
+Keep that direction: `:glass` and `:components` never import from the app's
+`playground/`, `scenes/` or `ui/theme/` (the module boundary enforces it).
+The libraries must not reference app resources (`R.*`); icons are drawn with
+Material vectors.
 
 ### The engine in brief
 
-- `GlassScope { … }` draws its content as the backdrop, then every glass
+- `GlassEffect { … }` draws its content as the backdrop, then every glass
   element in it on top, refracting that backdrop. Glass is lifted into an
   overlay, so it can sit anywhere in the scope's tree.
-- `Modifier.glass(corners, tint, group, scale, appearance, mergeRadius)` makes
-  a node glass. Its content draws on top of the glass.
-- Shapes sharing a `GlassGroup` render as one smooth-union surface and blob
+- `Modifier.glass(config, cornerRadius, tint, group, groupMergeRadius, scale, mergeRadius)`
+  makes a node glass. Its content draws on top of the glass. `group` is a
+  string key; elements sharing one render as a single surface.
+- Shapes sharing a group key render as one smooth-union surface and blob
   together within the merge radius. At most `MAX_GLASS_SHAPES` (8) per group.
 - `GlassShader.kt` holds the AGSL source. `GlassScopeNode` gathers shapes and
   feeds it; `GlassElementNode` is one element; `GlassBackdrop` captures what's
@@ -34,16 +40,22 @@ Keep that direction: `glass/` and `components/` never import from
 
 Each component file follows the same shape: a `…Colors` data class, a
 `…Defaults` object (sizes, colors, `Appearance`, `TravelMergeRadius`,
-springs), and a `GlassScope.Glass…()` composable. All of them must be called
-inside a `GlassScope`.
+springs), and a `Glass…()` composable. All of them must be called
+inside a `GlassEffect`.
 
 ## Building and running
 
 ```sh
-./gradlew :app:compileDebugKotlin   # fast check
-./gradlew :app:installDebug          # install on the connected device
+./gradlew :app:compileDebugKotlin          # fast check of the demo app
+./gradlew :glass:assembleRelease \
+          :components:assembleRelease     # build the library AARs
+./gradlew publishToMavenLocal              # install both libraries to ~/.m2
+./gradlew :app:installDebug                # install on the connected device
 adb shell am start -n dev.supergooey.materialglass/.MainActivity --es scene <Name>
 ```
+
+CI (`.github/workflows/android-build.yml`) assembles both release AARs and the
+debug app, then runs `publishToMavenLocal` and prints the published POM.
 
 `<Name>` is an enum name from `scenes/Scenes.kt`: a `Prototype` (`Pinboard`,
 `Photos`, `MediaPlayer`, `Camera`) or a `ComponentPage` (`Lineup`,
@@ -74,8 +86,9 @@ The full design rules are in [docs/appearance.md](docs/appearance.md) and
 
 ## Adding things
 
-- **A component:** add `components/GlassX.kt` following the shape above, a
-  `playground/XPlayground.kt` page using `ComponentPlayground`, and a
+- **A component:** add `components/src/main/java/com/materialglass/components/GlassX.kt`
+  in the `:components` module following the shape above, a
+  `playground/XPlayground.kt` page in `:app` using `ComponentPlayground`, and a
   `ComponentPage` entry in `scenes/Scenes.kt`.
 - **A prototype:** add `scenes/XScene.kt` wrapped in `SharedTheme`, and a
   `Prototype` entry in `scenes/Scenes.kt` with its art.

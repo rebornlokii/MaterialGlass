@@ -1,5 +1,7 @@
 package dev.supergooey.materialglass.scenes
 
+import com.materialglass.glass.GlassEffect
+
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -55,13 +57,12 @@ import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
-import dev.supergooey.materialglass.components.GlassIconButton
-import dev.supergooey.materialglass.components.GlassIconButtonWidth
-import dev.supergooey.materialglass.components.GlassMediaControls
-import dev.supergooey.materialglass.components.GlassMediaControlsDefaults
-import dev.supergooey.materialglass.components.GlassSplitButtonDefaults
-import dev.supergooey.materialglass.components.GlassButtonSize
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.components.GlassIconButton
+import com.materialglass.components.GlassIconButtonWidth
+import com.materialglass.components.GlassMediaControls
+import com.materialglass.components.GlassMediaControlsDefaults
+import com.materialglass.components.GlassSplitButtonDefaults
+import com.materialglass.components.GlassButtonSize
 import dev.supergooey.materialglass.ui.theme.SharedTheme
 import dev.supergooey.materialglass.ui.theme.ThemeSettings
 import dev.supergooey.materialglass.playground.SeedSelector
@@ -109,7 +110,7 @@ fun MediaPlayerScene() {
 
     val dark = ThemeSettings.dark
     SharedTheme {
-        GlassScope(
+        GlassEffect(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface),
@@ -176,7 +177,7 @@ fun MediaPlayerScene() {
  * end. The overflow just toggles dark mode.
  */
 @Composable
-private fun GlassScope.TopBar(
+private fun TopBar(
     dark: Boolean,
     onDarkChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,

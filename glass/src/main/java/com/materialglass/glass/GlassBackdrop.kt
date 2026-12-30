@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.glass
+package com.materialglass.glass
 
 import android.graphics.RenderEffect
 import androidx.compose.ui.graphics.GraphicsContext

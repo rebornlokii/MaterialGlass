@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -33,10 +33,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassGroup
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.glass
 import kotlin.math.roundToInt
 
 /**
@@ -64,10 +62,10 @@ object GlassButtonGroupDefaults {
     const val TintAlpha = GlassSplitButtonDefaults.TintAlpha
 
     /** The split button's glass, tuned for these heights. */
-    val Appearance: GlassAppearance = GlassSplitButtonDefaults.Appearance
+    val Appearance: GlassConfig = GlassSplitButtonDefaults.Appearance
 
     /** The split button's glass for [size]. */
-    fun appearance(size: GlassButtonSize): GlassAppearance = GlassSplitButtonDefaults.appearance(size)
+    fun appearance(size: GlassButtonSize): GlassConfig = GlassSplitButtonDefaults.appearance(size)
 
     /** The split button's leading padding, on both sides of each label. */
     fun contentPadding(size: GlassButtonSize) = PaddingValues(horizontal = size.leadingStartPadding)
@@ -89,7 +87,7 @@ object GlassButtonGroupDefaults {
 
 /**
  * Glass remake of M3 Expressive's connected button group, styled like the
- * split button: a row of toggle buttons a [gap] apart in one [GlassGroup],
+ * split button: a row of toggle buttons a [gap] apart in one shared glass batch,
  * fully round on the group's outside with the size's small inner corners
  * between buttons.
  *
@@ -112,14 +110,14 @@ object GlassButtonGroupDefaults {
  * with an icon.
  */
 @Composable
-fun GlassScope.GlassButtonGroup(
+fun GlassButtonGroup(
     checked: List<Boolean>,
     onCheckedChange: (index: Int, checked: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     size: GlassButtonSize = GlassButtonSize.Medium,
     role: Role = Role.Checkbox,
     colors: GlassButtonGroupColors = GlassButtonGroupDefaults.primaryColors(),
-    appearance: GlassAppearance = GlassButtonGroupDefaults.appearance(size),
+    appearance: GlassConfig = GlassButtonGroupDefaults.appearance(size),
     gap: Dp = GlassButtonGroupDefaults.Gap,
     tintAlpha: Float = GlassButtonGroupDefaults.TintAlpha,
     checkedStiffness: Float = Spring.StiffnessMediumLow,
@@ -130,7 +128,7 @@ fun GlassScope.GlassButtonGroup(
     // The growth on the slow spring, the corners on the fast one, so the
     // shape leads and it reads as a squish.
     val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-    val group = remember { GlassGroup(mergeRadius = 0.dp) }
+    val group = remember { java.util.UUID.randomUUID().toString() }
 
     // 0 = at rest, 1 = fully pressed. Read only during measure, so a press
     // re-lays out the row without recomposing it.
@@ -223,7 +221,7 @@ fun GlassScope.GlassButtonGroup(
 }
 
 @Composable
-private fun GlassScope.GlassGroupButton(
+private fun GlassGroupButton(
     index: Int,
     count: Int,
     checked: Boolean,
@@ -233,8 +231,8 @@ private fun GlassScope.GlassGroupButton(
     colors: GlassButtonGroupColors,
     tintAlpha: Float,
     checkedStiffness: Float,
-    appearance: GlassAppearance,
-    group: GlassGroup,
+    appearance: GlassConfig,
+    group: String,
     press: Animatable<Float, *>,
     spatialSpec: AnimationSpec<Float>,
     contentPadding: PaddingValues,
@@ -276,10 +274,13 @@ private fun GlassScope.GlassGroupButton(
     Box(
         modifier = Modifier
             .glass(
-                corners = corners,
+                topStart = corners.topStart,
+                topEnd = corners.topEnd,
+                bottomEnd = corners.bottomEnd,
+                bottomStart = corners.bottomStart,
                 tint = tint,
                 group = group,
-                appearance = appearance,
+                config = appearance,
             )
             // No ripple: the glass's own press response (shape morph,
             // growth) is the indication.

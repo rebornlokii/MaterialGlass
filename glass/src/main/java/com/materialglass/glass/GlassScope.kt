@@ -1,12 +1,9 @@
-package dev.supergooey.materialglass.glass
+package com.materialglass.glass
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.invalidateDraw
@@ -23,7 +20,7 @@ import androidx.compose.ui.unit.dp
  * screen behind it).
  */
 @Stable
-sealed interface GlassScope {
+internal sealed interface GlassScope {
     /**
      * Renders this node as a glass rounded rect, with the node's content (and
      * everything after this modifier in the chain) on top of the glass.
@@ -34,54 +31,40 @@ sealed interface GlassScope {
      * non-glass content in the scope, and ancestor clips, alpha and transforms
      * between the scope and this node don't apply to them.
      *
-     * @param corners per-corner radii of the rounded-rect shape; values past
-     * half the shortest side clamp to a stadium.
+     * @param cornerRadius radius applied to every corner unless an individual
+     * corner radius is supplied; values past half the shortest side clamp to a stadium.
      * @param tint color mixed into the refracted backdrop; alpha is strength.
      * @param group glass sharing a group renders as one surface and blobs
-     * together within the group's merge radius. Without a group the glass draws
-     * on its own and never merges.
+     * together within [groupMergeRadius]. Without a group the glass draws on
+     * its own and never merges.
      * @param scale scales the glass shape about its center, independent of
      * layout, e.g. to shrink the glass away while the node keeps its size.
      * @param appearance overrides the [GlassScope]'s appearance for this
      * glass, e.g. a component's own tuned look. A group renders with its first
      * member's appearance, so give every member the same one.
      * @param mergeRadius how far this glass reaches to blob with the rest of
-     * its [group], on top of the group's own [GlassGroup.mergeRadius]: two
-     * neighbors blob within the larger of their radii. Animate it to make one
+     * its [group]. Two neighbors blob within the larger of their radii. Animate it to make one
      * member reach for its neighbors, e.g. while pressed.
+     * @param groupMergeRadius minimum merge radius for the whole group.
      */
     fun Modifier.glass(
-        corners: GlassCorners,
+        cornerRadius: Dp = 0.dp,
+        topStart: Dp = cornerRadius,
+        topEnd: Dp = cornerRadius,
+        bottomEnd: Dp = cornerRadius,
+        bottomStart: Dp = cornerRadius,
         tint: Color = Color.Transparent,
         group: GlassGroup? = null,
+        groupMergeRadius: Dp = 0.dp,
         scale: Float = 1f,
-        appearance: GlassAppearance? = null,
+        appearance: GlassConfig? = null,
         mergeRadius: Dp = 0.dp,
     ): Modifier
-
-    /** [glass] with the same [cornerRadius] on every corner. */
-    fun Modifier.glass(
-        cornerRadius: Dp,
-        tint: Color = Color.Transparent,
-        group: GlassGroup? = null,
-        scale: Float = 1f,
-        appearance: GlassAppearance? = null,
-        mergeRadius: Dp = 0.dp,
-    ): Modifier = glass(GlassCorners(cornerRadius), tint, group, scale, appearance, mergeRadius)
 }
 
-/**
- * A set of glass elements that render as one merged surface. Pass the same
- * group to each element's [GlassScope.glass]. Capped at [MAX_GLASS_SHAPES]
- * members; extra members draw on their own.
- *
- * @param mergeRadius how far apart members can be and still blob together.
- * Animate it to make members reach for each other as they approach.
- */
-@Stable
-class GlassGroup(mergeRadius: Dp = 24.dp) {
-    var mergeRadius: Dp by mutableStateOf(mergeRadius)
-}
+internal data class GlassGroup(val id: String)
+
+internal object GlassScopeTraversalKey
 
 /**
  * Hosts glass: draws [content] as the backdrop, then every glass element
@@ -90,9 +73,9 @@ class GlassGroup(mergeRadius: Dp = 24.dp) {
  * @param appearance the look of any glass that doesn't set its own.
  */
 @Composable
-fun GlassScope(
+internal fun GlassScope(
     modifier: Modifier = Modifier,
-    appearance: GlassAppearance = GlassAppearance(),
+    appearance: GlassConfig = GlassConfig(),
     content: @Composable GlassScope.() -> Unit,
 ) {
     val scope = remember { GlassScopeImpl() }
@@ -124,12 +107,25 @@ internal class GlassScopeImpl : GlassScope {
     }
 
     override fun Modifier.glass(
-        corners: GlassCorners,
+        cornerRadius: Dp,
+        topStart: Dp,
+        topEnd: Dp,
+        bottomEnd: Dp,
+        bottomStart: Dp,
         tint: Color,
         group: GlassGroup?,
+        groupMergeRadius: Dp,
         scale: Float,
-        appearance: GlassAppearance?,
+        appearance: GlassConfig?,
         mergeRadius: Dp,
-    ): Modifier =
-        this then GlassElement(this@GlassScopeImpl, corners, tint, group, scale, appearance, mergeRadius)
+    ): Modifier = this then GlassElement(
+        this@GlassScopeImpl,
+        GlassCorners(topStart, topEnd, bottomEnd, bottomStart),
+        tint,
+        group,
+        groupMergeRadius,
+        scale,
+        appearance,
+        mergeRadius,
+    )
 }

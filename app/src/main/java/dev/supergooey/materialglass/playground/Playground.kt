@@ -50,8 +50,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.supergooey.materialglass.R
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.GlassEffect
 import dev.supergooey.materialglass.scenes.DotGrid
 import dev.supergooey.materialglass.ui.theme.SharedTheme
 import dev.supergooey.materialglass.ui.theme.ThemeSettings
@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** The glass settings every page shares: the appearance, and how strongly the container color tints it. */
-internal data class GlassTweaks(val appearance: GlassAppearance, val tintAlpha: Float)
+internal data class GlassTweaks(val appearance: GlassConfig, val tintAlpha: Float)
 
 /** Where the component sits in the space above the sheet. */
 internal enum class StageAlignment { Center, Bottom, BottomEnd }
@@ -101,14 +101,14 @@ private const val SheetMaxFraction = 0.55f
 internal fun ComponentPlayground(
     title: String,
     hint: String,
-    defaultAppearance: GlassAppearance,
+    defaultAppearance: GlassConfig,
     defaultTintAlpha: Float = 0.75f,
     alignment: StageAlignment = StageAlignment.Center,
     fullBleed: Boolean = false,
     controls: @Composable ColumnScope.() -> Unit,
-    stage: @Composable GlassScope.(GlassTweaks) -> Unit,
+    stage: @Composable (GlassTweaks) -> Unit,
 ) {
-    var appearanceOverride by remember { mutableStateOf<GlassAppearance?>(null) }
+    var appearanceOverride by remember { mutableStateOf<GlassConfig?>(null) }
     var tintOverride by remember { mutableStateOf<Float?>(null) }
     var backdrop by remember { mutableStateOf(Backdrop.Dots) }
     val tweaks = GlassTweaks(
@@ -144,11 +144,10 @@ internal fun ComponentPlayground(
                 )
             },
         ) {
-            GlassScope(modifier = Modifier.fillMaxSize()) {
-                val scope = this
+            GlassEffect(modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize()) {
                     if (fullBleed) {
-                        scope.stage(tweaks)
+                        stage(tweaks)
                     } else {
                         BackdropContent(backdrop, top = statusBar, bottom = peekHeight)
                         Stage(
@@ -158,7 +157,7 @@ internal fun ComponentPlayground(
                                 runCatching { scaffoldState.bottomSheetState.requireOffset() }.getOrNull()
                             },
                         ) {
-                            scope.stage(tweaks)
+                            stage(tweaks)
                         }
                     }
                 }
@@ -302,7 +301,7 @@ private fun TweaksSheet(
     controls: @Composable ColumnScope.() -> Unit,
     tweaks: GlassTweaks,
     glassChanged: Boolean,
-    onAppearanceChange: (GlassAppearance) -> Unit,
+    onAppearanceChange: (GlassConfig) -> Unit,
     onTintChange: (Float) -> Unit,
     onResetGlass: () -> Unit,
     backdrop: Backdrop?,
@@ -374,7 +373,7 @@ private fun Section(
 @Composable
 private fun GlassControls(
     tweaks: GlassTweaks,
-    onAppearanceChange: (GlassAppearance) -> Unit,
+    onAppearanceChange: (GlassConfig) -> Unit,
     onTintChange: (Float) -> Unit,
 ) {
     val a = tweaks.appearance

@@ -1,5 +1,7 @@
 package dev.supergooey.materialglass.scenes
 
+import com.materialglass.glass.GlassEffect
+
 import androidx.annotation.OptIn
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -33,12 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
-import dev.supergooey.materialglass.components.GlassButtonGroup
-import dev.supergooey.materialglass.components.GlassButtonGroupDefaults
-import dev.supergooey.materialglass.components.GlassIconButton
-import dev.supergooey.materialglass.components.GlassSplitButtonDefaults
-import dev.supergooey.materialglass.components.GlassButtonSize
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.components.GlassButtonGroup
+import com.materialglass.components.GlassButtonGroupDefaults
+import com.materialglass.components.GlassIconButton
+import com.materialglass.components.GlassSplitButtonDefaults
+import com.materialglass.components.GlassButtonSize
 import dev.supergooey.materialglass.ui.theme.SharedTheme
 
 /** The "lens": a portrait 1080p clip of flowers against the sky, from Mixkit's free stock library. */
@@ -85,7 +86,7 @@ fun CameraScene() {
         label = "Zoom",
     )
     SharedTheme {
-        GlassScope(
+        GlassEffect(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black),
@@ -156,7 +157,7 @@ private fun ModeLabels() {
  * no pictures.
  */
 @Composable
-private fun GlassScope.Shutter() {
+private fun Shutter() {
     GlassIconButton(
         onClick = {},
         size = ShutterSize,

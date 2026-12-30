@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.glass
+package com.materialglass.glass
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -24,7 +24,7 @@ import androidx.compose.ui.node.traverseAncestors
  * glass, like the FAB menu's (its expanded stack).
  * @param scale read while drawing, so animate it without recomposing.
  */
-fun Modifier.glassShrink(aboutEachCenter: Boolean = false, scale: () -> Float): Modifier =
+internal fun Modifier.glassShrink(aboutEachCenter: Boolean = false, scale: () -> Float): Modifier =
     this then GlassShrinkElement(aboutEachCenter, scale)
 
 private data class GlassShrinkElement(

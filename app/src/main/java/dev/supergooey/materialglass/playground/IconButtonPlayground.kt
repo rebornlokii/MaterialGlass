@@ -13,10 +13,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
-import dev.supergooey.materialglass.components.GlassIconButton
-import dev.supergooey.materialglass.components.GlassIconButtonWidth
-import dev.supergooey.materialglass.components.GlassSplitButtonDefaults
-import dev.supergooey.materialglass.components.GlassButtonSize
+import com.materialglass.components.GlassIconButton
+import com.materialglass.components.GlassIconButtonWidth
+import com.materialglass.components.GlassSplitButtonDefaults
+import com.materialglass.components.GlassButtonSize
 
 private val SampleIcons = listOf(
     Icons.AutoMirrored.Rounded.ArrowBack to "Back",

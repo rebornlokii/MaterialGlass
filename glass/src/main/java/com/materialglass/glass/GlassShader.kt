@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.glass
+package com.materialglass.glass
 
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
@@ -12,7 +12,7 @@ import org.intellij.lang.annotations.Language
  * shader's uniform arrays are fixed-size; members beyond this draw on their
  * own.
  */
-const val MAX_GLASS_SHAPES = 8
+internal const val MAX_GLASS_SHAPES = 8
 
 /**
  * Renders every registered glass shape in one pass: the shapes are merged into
@@ -186,7 +186,7 @@ internal val GlassShaderSource = """
 // rim lighting). Everything outside `appearance` is fixed for now.
 internal fun RuntimeShader.setGlassAppearanceUniforms(
     density: Density,
-    appearance: GlassAppearance,
+    appearance: GlassConfig,
 ) = with(density) {
     setFloatUniform("extrusion", appearance.extrusion.toPx())
     setFloatUniform("bevelWidth", appearance.bevelWidth.toPx())
@@ -236,7 +236,7 @@ internal fun RuntimeShader.setGlassGeometryUniforms(shapes: List<GlassBounds>, o
 // sample (refraction, aberration, blur), in px. A surface's backdrop must
 // cover its shapes grown by this much to never sample past its own edge.
 internal fun glassSampleReach(
-    appearance: GlassAppearance,
+    appearance: GlassConfig,
     mergeRadiusPx: Float,
     blurRadiusPx: Float,
 ): Float = mergeRadiusPx + appearance.strength + appearance.aberration + blurRadiusPx

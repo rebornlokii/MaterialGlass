@@ -1,8 +1,48 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import com.materialglass.glass.GlassConfig
+
+internal data class GlassCorners(
+    val topStart: Dp,
+    val topEnd: Dp,
+    val bottomEnd: Dp,
+    val bottomStart: Dp,
+) {
+    constructor(all: Dp) : this(all, all, all, all)
+
+    fun lerpTo(other: GlassCorners, fraction: Float) = GlassCorners(
+        topStart = lerp(topStart, other.topStart, fraction),
+        topEnd = lerp(topEnd, other.topEnd, fraction),
+        bottomEnd = lerp(bottomEnd, other.bottomEnd, fraction),
+        bottomStart = lerp(bottomStart, other.bottomStart, fraction),
+    )
+}
+
+private val GlassSizeAnchors = listOf(
+    Triple(32.dp, 6.dp, 2.5.dp),
+    Triple(40.dp, 8.dp, 3.dp),
+    Triple(56.dp, 12.dp, 4.dp),
+    Triple(96.dp, 20.dp, 6.dp),
+)
+
+internal fun GlassConfig.sizedFor(height: Dp): GlassConfig {
+    val (lo, hi) = when {
+        height <= GlassSizeAnchors.first().first -> return copy(
+            bevelWidth = GlassSizeAnchors.first().second,
+            extrusion = GlassSizeAnchors.first().third,
+        )
+        height >= GlassSizeAnchors.last().first -> GlassSizeAnchors[GlassSizeAnchors.lastIndex - 1] to GlassSizeAnchors.last()
+        else -> GlassSizeAnchors.zipWithNext().first { (a, b) -> height <= b.first }
+    }
+    val fraction = (height - lo.first) / (hi.first - lo.first)
+    return copy(
+        bevelWidth = androidx.compose.ui.unit.lerp(lo.second, hi.second, fraction),
+        extrusion = androidx.compose.ui.unit.lerp(lo.third, hi.third, fraction),
+    )
+}
 
 /**
  * The press geometry every glass piece shares, taken from the split button:
@@ -19,7 +59,7 @@ import androidx.compose.ui.unit.lerp
  *   the same height gets equally taller. Neighbors give the room up along
  *   the layout axis only.
  */
-internal object PressShape {
+object PressShape {
     /**
      * How much a fully pressed piece scales up. About the split button's
      * Medium label side (12dp on ~90dp).

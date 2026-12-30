@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -22,9 +22,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.glass
 
 /**
  * M3 Expressive's icon button widths (`IconButton{XSmall…XLarge}Tokens`):
@@ -76,7 +75,7 @@ val GlassButtonSize.iconButtonIconSize: Dp
  * anything around it.
  */
 @Composable
-fun GlassScope.GlassIconButton(
+fun GlassIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: GlassButtonSize = GlassButtonSize.Medium,
@@ -84,7 +83,7 @@ fun GlassScope.GlassIconButton(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     tintAlpha: Float = GlassSplitButtonDefaults.TintAlpha,
-    appearance: GlassAppearance = GlassSplitButtonDefaults.appearance(size),
+    appearance: GlassConfig = GlassSplitButtonDefaults.appearance(size),
     content: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -105,10 +104,10 @@ fun GlassScope.GlassIconButton(
         modifier = modifier
             .size(DpSize(size.iconButtonWidth(width), size.height))
             .glass(
-                corners = GlassCorners(corner),
+                cornerRadius = corner,
                 tint = containerColor.withTint(tintAlpha),
                 scale = scale,
-                appearance = appearance,
+                config = appearance,
             )
             // No ripple: the glass's own press response is the indication.
             .clickable(

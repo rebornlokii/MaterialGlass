@@ -1,5 +1,7 @@
 package dev.supergooey.materialglass.scenes
 
+import com.materialglass.glass.GlassEffect
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -41,15 +43,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.supergooey.materialglass.R
-import dev.supergooey.materialglass.components.GlassFloatingToolbarDefaults
-import dev.supergooey.materialglass.components.GlassToolbarItem
-import dev.supergooey.materialglass.components.GlassHorizontalFloatingToolbar
-import dev.supergooey.materialglass.components.GlassRadialMenu
-import dev.supergooey.materialglass.components.GlassRadialMenuDefaults
-import dev.supergooey.materialglass.components.GlassRadialMenuItem
-import dev.supergooey.materialglass.components.GlassRadialMenuState
-import dev.supergooey.materialglass.components.glassRadialMenuSource
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.components.GlassFloatingToolbarDefaults
+import com.materialglass.components.GlassToolbarItem
+import com.materialglass.components.GlassHorizontalFloatingToolbar
+import com.materialglass.components.GlassRadialMenu
+import com.materialglass.components.GlassRadialMenuDefaults
+import com.materialglass.components.GlassRadialMenuItem
+import com.materialglass.components.GlassRadialMenuState
+import com.materialglass.components.glassRadialMenuSource
 import dev.supergooey.materialglass.ui.theme.SharedTheme
 import dev.supergooey.materialglass.ui.theme.ThemeSettings
 
@@ -94,7 +95,7 @@ private fun Pinboard(dark: Boolean, onToggleDark: () -> Unit) {
     // Far enough down to take the toolbar all the way off screen.
     val toolbarExit = navBar + ToolbarBottomGap + GlassFloatingToolbarDefaults.ContainerHeight + 16.dp
 
-    GlassScope(
+    GlassEffect(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface),
@@ -176,7 +177,7 @@ private val Destinations = listOf(
  * in tertiary.
  */
 @Composable
-private fun GlassScope.PinboardToolbar(glass: GlassTint, onFabClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PinboardToolbar(glass: GlassTint, onFabClick: () -> Unit, modifier: Modifier = Modifier) {
     var selected by remember { mutableIntStateOf(0) }
     GlassHorizontalFloatingToolbar(
         showFab = selected == 0,

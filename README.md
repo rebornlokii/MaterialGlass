@@ -4,9 +4,13 @@ m3eｘLG: a blending of these two design aesthetics to create a beautiful and pl
 
 https://github.com/user-attachments/assets/30398506-4ce3-492f-aa33-2f96a65cb558
 
-This is meant to be treated as an exploration, NOT a library. It's a great sample of what's possible but not necessarily what should be used
+What started as an exploration is now packaged as two reusable Android libraries plus a demo app:
 
-It comes with a sample app that has a few different scenes, as well as component sandboxes to tweak the appearance of glass or material 3.
+- **`:glass`** (`com.materialglass:glass`) — the rendering engine: `GlassEffect`, `Modifier.glass` and `GlassConfig`. Use it to turn any Compose surface into liquid glass.
+- **`:components`** (`com.materialglass:components`) — the Material 3 Expressive glass component kit (split button, button group, icon button, FAB menu, floating toolbar, media controls, radial menu), built on `:glass`.
+- **`:app`** — the demo: four prototype scenes, the all-components lineup, and per-component playgrounds to tweak the glass and Material 3.
+
+The glass is still experimental and almost entirely GPU cost; treat the API as `0.1.x` and expect it to move.
 
 <!-- Prototypes: Pinboard, Photos, Media Player and Camera, side by side. -->
 
@@ -27,11 +31,11 @@ defaults in its `…Defaults` object.
 
 ## Usage
 
-Glass lives inside a `GlassScope`. Everything else in the scope is the
-backdrop it refracts.
+Every glass element must live inside a `GlassEffect`. Everything else in the
+effect is the backdrop it refracts.
 
 ```kotlin
-GlassScope(Modifier.fillMaxSize()) {
+GlassEffect(Modifier.fillMaxSize()) {
     Box(Modifier.fillMaxSize()) {
         PhotoGrid() // what the glass refracts
 
@@ -47,26 +51,89 @@ GlassScope(Modifier.fillMaxSize()) {
 }
 ```
 
-Or put glass on anything with the `glass` modifier. Shapes that share a
-`GlassGroup` render as one surface and blob together within its merge radius:
+Or put glass on anything with the `glass` modifier:
 
 ```kotlin
-GlassScope {
-    val group = remember { GlassGroup(mergeRadius = 24.dp) }
+GlassEffect {
+    Box(
+        Modifier
+            .size(width = 120.dp, height = 56.dp)
+            .glass(
+                cornerRadius = 28.dp,
+                tint = Color.White.copy(alpha = 0.12f),
+                config = GlassConfig(blurRadius = 4.dp),
+            )
+    )
+}
+```
+
+Shapes that share a string `group` key render as one surface and blob together
+within the group's merge radius:
+
+```kotlin
+GlassEffect {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(56.dp).glass(cornerRadius = 28.dp, group = group))
-        Box(Modifier.size(56.dp).glass(cornerRadius = 28.dp, group = group))
+        Box(
+            Modifier.size(56.dp)
+                .glass(cornerRadius = 28.dp, group = "pair", groupMergeRadius = 24.dp)
+        )
+        Box(
+            Modifier.size(56.dp)
+                .glass(cornerRadius = 28.dp, group = "pair", groupMergeRadius = 24.dp)
+        )
     }
 }
 ```
 
+## Using it in another app
+
+The libraries aren't on Maven Central yet. Two ways to consume them:
+
+### 1. Maven Local
+
+Build and install both artifacts to `~/.m2`:
+
+```sh
+./gradlew :glass:publishToMavenLocal :components:publishToMavenLocal
+```
+
+Add `mavenLocal()` to the repositories in the other project's
+`settings.gradle.kts` (before `google()`/`mavenCentral()`), then depend on the
+kit — it brings the glass engine transitively:
+
+```kotlin
+dependencies {
+    implementation("com.materialglass:components:0.1.0")
+    // Or just the engine, with no Material components:
+    implementation("com.materialglass:glass:0.1.0")
+}
+```
+
+### 2. Copy the modules
+
+Copy the `glass/` and `components/` folders into the other project, add
+`include(":glass", ":components")` to its `settings.gradle.kts`, and add
+`implementation(project(":components"))` to the app. The module build files use
+the Compose BOM and version-catalog aliases — copy the matching entries from
+`gradle/libs.versions.toml` (or replace the aliases with direct coordinates).
+
+**Requirements:** minSdk 34 (Android 14), Jetpack Compose, and a recent
+toolchain — built with AGP 9.3, Gradle 9.5, Kotlin 2.3 and Compose BOM
+`2026.12.00`, compiling against SDK 37.1. The effect is AGSL
+`RuntimeShader` + `RenderEffect`, so it does not run on older Android versions.
+
+To publish to a remote Maven (GitHub Packages, Maven Central, …), add a
+`publishing { repositories { maven { … } } }` block to each library module; the
+Maven publication and sources jar are already configured.
+
 ## How it works
 
-`GlassScope` draws its content, then hands it to one AGSL `RuntimeShader`
-along with every glass shape in the scope. The shader merges the shapes
-into a single signed distance field, extrudes it into a beveled surface, and
-bends the backdrop through that surface's normals. Glass draws in an overlay
-above the scope's other content, so it can sit anywhere in the tree.
+`GlassEffect` draws its content as the backdrop, then hands it to one AGSL
+`RuntimeShader` along with every glass shape in the effect (hosted internally
+by `GlassScopeNode`). The shader merges the shapes into a single signed
+distance field, extrudes it into a beveled surface, and bends the backdrop
+through that surface's normals. Glass draws in an overlay above the effect's
+other content, so it can sit anywhere in the tree.
 
 The design rules the components follow are in [docs/appearance.md](docs/appearance.md)
 and [docs/motion.md](docs/motion.md).

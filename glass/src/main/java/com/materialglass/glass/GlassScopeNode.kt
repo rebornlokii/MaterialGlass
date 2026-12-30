@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.glass
+package com.materialglass.glass
 
 import android.graphics.RuntimeShader
 import androidx.compose.ui.Modifier
@@ -16,6 +16,7 @@ import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.LocalGraphicsContext
@@ -43,7 +44,7 @@ internal data class GlassBounds(
 
 internal data class GlassScopeElement(
     val scope: GlassScopeImpl,
-    val appearance: GlassAppearance,
+    val appearance: GlassConfig,
 ) : ModifierNodeElement<GlassScopeNode>() {
     override fun create() = GlassScopeNode(scope, appearance)
 
@@ -54,16 +55,19 @@ internal data class GlassScopeElement(
  * The [GlassScope]'s root. Draws, in order:
  * 1. the scope's content, captured as the backdrop (glass elements draw
  *    nothing in place, so they aren't in it);
- * 2. per batch (a [GlassGroup], or a lone element): the batch's glass, then
+ * 2. per batch (a shared group, or a lone element): the batch's glass, then
  *    each member's content layer on top.
  */
 internal class GlassScopeNode(
-    private var scope: GlassScopeImpl,
-    private var appearance: GlassAppearance,
+    internal var scope: GlassScopeImpl,
+    private var appearance: GlassConfig,
 ) : Modifier.Node(),
     DrawModifierNode,
     LayoutAwareModifierNode,
-    CompositionLocalConsumerModifierNode {
+    CompositionLocalConsumerModifierNode,
+    TraversableNode {
+
+    override val traverseKey: Any = GlassScopeTraversalKey
 
     private var coordinates: LayoutCoordinates? = null
     private var backdrop: GlassBackdrop? = null
@@ -82,7 +86,7 @@ internal class GlassScopeNode(
         backdrop = null
     }
 
-    fun update(scope: GlassScopeImpl, appearance: GlassAppearance) {
+    fun update(scope: GlassScopeImpl, appearance: GlassConfig) {
         if (scope !== this.scope) {
             if (this.scope.root === this) this.scope.root = null
             this.scope = scope
@@ -141,7 +145,7 @@ internal class GlassScopeNode(
         }
         return buildList {
             for ((key, members) in grouped) {
-                val mergeRadius = (key as? GlassGroup)?.mergeRadius ?: 0.dp
+                val mergeRadius = members.first().node.groupMergeRadius
                 add(GlassBatch(key, mergeRadius, members.take(MAX_GLASS_SHAPES)))
                 members.drop(MAX_GLASS_SHAPES).forEach { add(GlassBatch(it.node, 0.dp, listOf(it))) }
             }
@@ -197,7 +201,7 @@ private fun GlassElementNode.memberIn(root: LayoutCoordinates, density: Density)
 private class GlassBatchRenderer(private val surface: GlassBackdrop.Surface) {
     private val shader = RuntimeShader(GlassShaderSource)
 
-    fun DrawScope.draw(batch: GlassBatch, appearance: GlassAppearance, scopeBounds: IntRect) {
+    fun DrawScope.draw(batch: GlassBatch, appearance: GlassConfig, scopeBounds: IntRect) {
         // The group's radius is every member's floor.
         val groupMergePx = batch.mergeRadius.toPx()
         val shapes = batch.members.map { it.bounds.copy(mergeRadius = maxOf(it.bounds.mergeRadius, groupMergePx)) }

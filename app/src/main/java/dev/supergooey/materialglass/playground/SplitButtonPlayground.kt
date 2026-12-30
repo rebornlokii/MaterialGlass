@@ -12,10 +12,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.supergooey.materialglass.components.GlassSplitButton
-import dev.supergooey.materialglass.components.GlassSplitButtonColors
-import dev.supergooey.materialglass.components.GlassSplitButtonDefaults
-import dev.supergooey.materialglass.components.GlassButtonSize
+import com.materialglass.components.GlassSplitButton
+import com.materialglass.components.GlassSplitButtonColors
+import com.materialglass.components.GlassSplitButtonDefaults
+import com.materialglass.components.GlassButtonSize
 
 private enum class SplitContent(val label: String) { Label("Icon + label"), Icon("Icon") }
 

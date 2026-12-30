@@ -1,5 +1,7 @@
 package dev.supergooey.materialglass.scenes
 
+import com.materialglass.glass.GlassEffect
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,18 +33,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import dev.supergooey.materialglass.components.GlassButtonGroup
-import dev.supergooey.materialglass.components.GlassFabMenu
-import dev.supergooey.materialglass.components.GlassFabMenuItem
-import dev.supergooey.materialglass.components.GlassFabSize
-import dev.supergooey.materialglass.components.GlassFloatingToolbarDefaults
-import dev.supergooey.materialglass.components.GlassHorizontalFloatingToolbar
-import dev.supergooey.materialglass.components.GlassMediaControls
-import dev.supergooey.materialglass.components.GlassMediaControlsDefaults
-import dev.supergooey.materialglass.components.GlassSplitButton
-import dev.supergooey.materialglass.components.GlassSplitButtonDefaults
-import dev.supergooey.materialglass.components.GlassButtonSize
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.components.GlassButtonGroup
+import com.materialglass.components.GlassFabMenu
+import com.materialglass.components.GlassFabMenuItem
+import com.materialglass.components.GlassFabSize
+import com.materialglass.components.GlassFloatingToolbarDefaults
+import com.materialglass.components.GlassHorizontalFloatingToolbar
+import com.materialglass.components.GlassMediaControls
+import com.materialglass.components.GlassMediaControlsDefaults
+import com.materialglass.components.GlassSplitButton
+import com.materialglass.components.GlassSplitButtonDefaults
+import com.materialglass.components.GlassButtonSize
 import dev.supergooey.materialglass.ui.theme.SharedTheme
 import dev.supergooey.materialglass.ui.theme.ThemeSettings
 import dev.supergooey.materialglass.playground.SampleToolbarButtons
@@ -73,7 +74,7 @@ fun ComponentLineupScene() {
     var contentSize by remember { mutableStateOf(IntSize.Zero) }
 
     SharedTheme {
-        GlassScope(modifier = Modifier.fillMaxSize()) {
+        GlassEffect(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

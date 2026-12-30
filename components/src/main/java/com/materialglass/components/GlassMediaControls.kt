@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,11 +33,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.sizedFor
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassGroup
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.glass
 import kotlin.math.roundToInt
 
 object GlassMediaControlsDefaults {
@@ -92,7 +88,7 @@ object GlassMediaControlsDefaults {
     const val TintAlpha = 0.75f
 
     /** The GlassScope default, its bevel and extrusion sized for the buttons' [Height]: 20dp and 6dp, as tuned. */
-    val Appearance = GlassAppearance().sizedFor(Height)
+    val Appearance = GlassConfig().sizedFor(Height)
 
 
     /**
@@ -131,7 +127,7 @@ data class GlassMediaControlsColors(
 
 /**
  * Glass media controls: a large play/pause button between replay-10 and
- * forward-10, all in one [GlassGroup] so they blob together.
+ * forward-10, all in one shared glass batch so they blob together.
  *
  * While paused, only the play button shows: a lightly tinted pill, with the side
  * buttons tucked behind it. Playing tints it and shoots the side buttons out;
@@ -150,14 +146,14 @@ data class GlassMediaControlsColors(
  *   away, just grows).
  */
 @Composable
-fun GlassScope.GlassMediaControls(
+fun GlassMediaControls(
     playing: Boolean,
     onPlayingChange: (Boolean) -> Unit,
     onReplay: () -> Unit,
     onForward: () -> Unit,
     modifier: Modifier = Modifier,
     colors: GlassMediaControlsColors = GlassMediaControlsDefaults.colors(),
-    appearance: GlassAppearance = GlassMediaControlsDefaults.Appearance,
+    appearance: GlassConfig = GlassMediaControlsDefaults.Appearance,
     travelMergeRadius: Dp = GlassMediaControlsDefaults.TravelMergeRadius,
     tintAlpha: Float = GlassMediaControlsDefaults.TintAlpha,
     expansionStiffness: Float = Spring.StiffnessVeryLow,
@@ -166,7 +162,7 @@ fun GlassScope.GlassMediaControls(
     val sidePressGrowth = PressShape.growth(GlassMediaControlsDefaults.SideWidth)
     val playPressGrowth = PressShape.growth(GlassMediaControlsDefaults.PlayWidth)
     val pressedCorner = PressShape.corner(GlassMediaControlsDefaults.Height)
-    val group = remember { GlassGroup(mergeRadius = 0.dp) }
+    val group = remember { java.util.UUID.randomUUID().toString() }
     // 0 = at rest, 1 = fully pressed. Read only during measure, so a press
     // re-lays out the row without recomposing it.
     val replayPress = remember { Animatable(0f) }
@@ -204,7 +200,6 @@ fun GlassScope.GlassMediaControls(
     // Swells mid-trip only, so the buttons blob while traveling but sit
     // crisp (merging only under a press) once out.
     val travel = (4f * expansion * collapse).coerceIn(0f, 1f)
-    SideEffect { group.mergeRadius = travelMergeRadius * travel }
 
     val sideTint = colors.sideContainerColor.copy(alpha = tintAlpha)
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
@@ -236,6 +231,7 @@ fun GlassScope.GlassMediaControls(
                 contentAlpha = sideIconAlpha,
                 tint = sideTint,
                 group = group,
+                groupMergeRadius = travelMergeRadius * travel,
                 appearance = appearance,
                 onClick = onReplay,
             ) {
@@ -254,6 +250,7 @@ fun GlassScope.GlassMediaControls(
                 pressedCorner = pressedCorner,
                 tint = playTint,
                 group = group,
+                groupMergeRadius = travelMergeRadius * travel,
                 appearance = appearance,
                 onClick = { onPlayingChange(!playing) },
             ) {
@@ -278,6 +275,7 @@ fun GlassScope.GlassMediaControls(
                 contentAlpha = sideIconAlpha,
                 tint = sideTint,
                 group = group,
+                groupMergeRadius = travelMergeRadius * travel,
                 appearance = appearance,
                 onClick = onForward,
             ) {
@@ -352,7 +350,7 @@ fun GlassScope.GlassMediaControls(
 }
 
 @Composable
-private fun GlassScope.MediaButton(
+private fun MediaButton(
     press: Animatable<Float, *>,
     shove: Animatable<Float, *>,
     spatialSpec: AnimationSpec<Float>,
@@ -360,8 +358,9 @@ private fun GlassScope.MediaButton(
     restCorner: Dp,
     pressedCorner: Dp,
     tint: Color,
-    group: GlassGroup,
-    appearance: GlassAppearance,
+    group: String,
+    groupMergeRadius: Dp,
+    appearance: GlassConfig,
     onClick: () -> Unit,
     enabled: Boolean = true,
     scale: Float = 1f,
@@ -381,11 +380,12 @@ private fun GlassScope.MediaButton(
     Box(
         modifier = Modifier
             .glass(
-                corners = GlassCorners(corner),
+                cornerRadius = corner,
                 tint = tint,
                 group = group,
+                groupMergeRadius = groupMergeRadius,
                 scale = scale,
-                appearance = appearance,
+                config = appearance,
             )
             // After .glass, so it fades the content drawn on the glass.
             .graphicsLayer { alpha = contentAlpha }

@@ -9,10 +9,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import dev.supergooey.materialglass.components.GlassButtonGroup
-import dev.supergooey.materialglass.components.GlassButtonGroupColors
-import dev.supergooey.materialglass.components.GlassButtonGroupDefaults
-import dev.supergooey.materialglass.components.GlassButtonSize
+import com.materialglass.components.GlassButtonGroup
+import com.materialglass.components.GlassButtonGroupColors
+import com.materialglass.components.GlassButtonGroupDefaults
+import com.materialglass.components.GlassButtonSize
 
 private val Labels = listOf("Day", "Week", "Month", "Year", "All")
 

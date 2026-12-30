@@ -12,10 +12,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import dev.supergooey.materialglass.R
-import dev.supergooey.materialglass.components.GlassFabSize
-import dev.supergooey.materialglass.components.GlassFloatingToolbarDefaults
-import dev.supergooey.materialglass.components.GlassHorizontalFloatingToolbar
-import dev.supergooey.materialglass.components.GlassToolbarItem
+import com.materialglass.components.GlassFabSize
+import com.materialglass.components.GlassFloatingToolbarDefaults
+import com.materialglass.components.GlassHorizontalFloatingToolbar
+import com.materialglass.components.GlassToolbarItem
 
 private val SampleDestinations = listOf(
     R.drawable.ic_home to "Home",

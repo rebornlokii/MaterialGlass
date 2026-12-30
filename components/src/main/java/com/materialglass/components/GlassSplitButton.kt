@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -48,11 +48,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.sizedFor
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassGroup
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.glass
 import kotlin.math.round
 import kotlin.math.roundToInt
 
@@ -83,7 +80,6 @@ enum class GlassButtonSize(
     Large(96.dp, 48.dp, 48.dp, 29.dp, 32.dp, 38.dp, 12.dp, 12.dp),
     ExtraLarge(136.dp, 64.dp, 64.dp, 43.dp, 40.dp, 50.dp, 16.dp, 16.dp),
 }
-
 /**
  * Container colors tint the glass; content colors go on top. The trailing
  * button changes to its checked pair while checked. A transparent container
@@ -142,7 +138,7 @@ object GlassSplitButtonDefaults {
      * media controls' bevel-to-height ratio, with a lower, softer extrusion
      * and less aberration.
      */
-    val Appearance = GlassAppearance(
+    val Appearance = GlassConfig(
         bevelWidth = 12.dp,
         extrusion = 4.dp,
         strength = 80f,
@@ -156,7 +152,7 @@ object GlassSplitButtonDefaults {
      * of a Small button and wider than its 6dp inner corners, creasing into
      * hard lines; grown above it, where 12dp looks flat on a 96dp button.
      */
-    fun appearance(size: GlassButtonSize): GlassAppearance = Appearance.sizedFor(size.height)
+    fun appearance(size: GlassButtonSize): GlassConfig = Appearance.sizedFor(size.height)
 
     /** Barely any overshoot either way. */
     fun checkedSpec(stiffness: Float = Spring.StiffnessMediumLow) = spring(
@@ -325,7 +321,7 @@ internal class GlassSplitButtonState {
 
 /**
  * A liquid-glass M3 Expressive split button: a leading action and a trailing
- * toggle, two glass shapes a [gap] apart in one [GlassGroup], fully round on
+ * toggle, two glass shapes a [gap] apart in one shared glass batch, fully round on
  * the outside with small inner corners.
  *
  * - **Press** either side and it squishes into [PressShape]'s pressed corner
@@ -356,7 +352,7 @@ internal class GlassSplitButtonState {
  * content is the caller's to resize.
  */
 @Composable
-fun GlassScope.GlassSplitButton(
+fun GlassSplitButton(
     onLeadingClick: () -> Unit,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -364,7 +360,7 @@ fun GlassScope.GlassSplitButton(
     size: GlassButtonSize = GlassButtonSize.Medium,
     colors: GlassSplitButtonColors = GlassSplitButtonDefaults.primaryColors(),
     border: BorderStroke? = null,
-    appearance: GlassAppearance = GlassSplitButtonDefaults.appearance(size),
+    appearance: GlassConfig = GlassSplitButtonDefaults.appearance(size),
     gap: Dp = GlassSplitButtonDefaults.Gap,
     tintAlpha: Float = GlassSplitButtonDefaults.TintAlpha,
     checkedStiffness: Float = Spring.StiffnessMediumLow,
@@ -376,7 +372,7 @@ fun GlassScope.GlassSplitButton(
     collapse: () -> Float = { 0f },
     leadingContent: @Composable RowScope.() -> Unit,
 ) {
-    val group = remember { GlassGroup(mergeRadius = 0.dp) }
+    val group = remember { java.util.UUID.randomUUID().toString() }
     val state = remember { GlassSplitButtonState() }
 
     LaunchedEffect(checked) {
@@ -488,7 +484,7 @@ internal fun Color.withTint(tintAlpha: Float) = copy(alpha = alpha * tintAlpha)
  * changing) carries the glass along.
  */
 @Composable
-internal fun GlassScope.SplitSide(
+internal fun SplitSide(
     press: Animatable<Float, *>,
     shove: Animatable<Float, *>,
     widthDelta: () -> Float,
@@ -498,8 +494,8 @@ internal fun GlassScope.SplitSide(
     contentColor: Color,
     border: BorderStroke?,
     mergeRadius: Dp,
-    group: GlassGroup,
-    appearance: GlassAppearance,
+    group: String,
+    appearance: GlassConfig,
     onClick: () -> Unit,
     contentModifier: Modifier,
     horizontalArrangement: Arrangement.Horizontal,
@@ -527,11 +523,14 @@ internal fun GlassScope.SplitSide(
     Box(
         modifier = Modifier
             .glass(
-                corners = corners,
+                topStart = corners.topStart,
+                topEnd = corners.topEnd,
+                bottomEnd = corners.bottomEnd,
+                bottomStart = corners.bottomStart,
                 tint = tint,
                 group = group,
                 scale = glassScale,
-                appearance = appearance,
+                config = appearance,
                 mergeRadius = mergeRadius,
             )
             // After .glass, so the outline draws on the glass and follows its shape.
@@ -585,10 +584,3 @@ internal fun GlassScope.SplitSide(
         }
     }
 }
-
-internal fun GlassCorners.lerpTo(other: GlassCorners, t: Float) = GlassCorners(
-    topStart = lerp(topStart, other.topStart, t),
-    topEnd = lerp(topEnd, other.topEnd, t),
-    bottomEnd = lerp(bottomEnd, other.bottomEnd, t),
-    bottomStart = lerp(bottomStart, other.bottomStart, t),
-)

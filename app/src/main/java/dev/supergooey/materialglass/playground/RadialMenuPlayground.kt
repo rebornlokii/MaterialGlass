@@ -30,11 +30,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.supergooey.materialglass.R
-import dev.supergooey.materialglass.components.GlassRadialMenu
-import dev.supergooey.materialglass.components.GlassRadialMenuDefaults
-import dev.supergooey.materialglass.components.GlassRadialMenuItem
-import dev.supergooey.materialglass.components.GlassRadialMenuState
-import dev.supergooey.materialglass.components.glassRadialMenuSource
+import com.materialglass.components.GlassRadialMenu
+import com.materialglass.components.GlassRadialMenuDefaults
+import com.materialglass.components.GlassRadialMenuItem
+import com.materialglass.components.GlassRadialMenuState
+import com.materialglass.components.glassRadialMenuSource
 import kotlin.math.roundToInt
 
 private val TileCorner = 12.dp

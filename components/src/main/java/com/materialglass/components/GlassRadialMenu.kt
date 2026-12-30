@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -52,11 +52,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.sizedFor
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassGroup
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.glass
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
@@ -169,7 +166,7 @@ object GlassRadialMenuDefaults {
      * Sized ([sizedFor]) for the smallest piece, the 44dp anchor: the items
      * and anchor merge, so they share one appearance.
      */
-    val Appearance = GlassAppearance().sizedFor(AnchorSize)
+    val Appearance = GlassConfig().sizedFor(AnchorSize)
 
     /** Bouncy out; back in calm and fairly quick, slow enough to see the goo. */
     fun expansionSpec(expanding: Boolean): AnimationSpec<Float> = spring(
@@ -440,12 +437,12 @@ fun Modifier.glassRadialMenuSource(state: GlassRadialMenuState, key: Any): Modif
  * its own coordinates.
  */
 @Composable
-fun GlassScope.GlassRadialMenu(
+fun GlassRadialMenu(
     state: GlassRadialMenuState,
     items: List<GlassRadialMenuItem>,
     modifier: Modifier = Modifier,
     colors: GlassRadialMenuColors = GlassRadialMenuDefaults.colors(),
-    appearance: GlassAppearance = GlassRadialMenuDefaults.Appearance,
+    appearance: GlassConfig = GlassRadialMenuDefaults.Appearance,
     tintAlpha: Float = GlassRadialMenuDefaults.TintAlpha,
     lifted: @Composable (key: Any) -> Unit,
 ) {
@@ -469,7 +466,7 @@ fun GlassScope.GlassRadialMenu(
             )
         }
     }
-    val group = remember { GlassGroup(mergeRadius = 0.dp) }
+    val group = remember { java.util.UUID.randomUUID().toString() }
 
     BackHandler(enabled = state.isOpen) { state.dismiss() }
 
@@ -550,11 +547,11 @@ fun GlassScope.GlassRadialMenu(
 
 /** The faint lens under the finger: where the items come out of and go back into. */
 @Composable
-private fun GlassScope.RadialAnchor(
+private fun RadialAnchor(
     state: GlassRadialMenuState,
     colors: GlassRadialMenuColors,
-    group: GlassGroup,
-    appearance: GlassAppearance,
+    group: String,
+    appearance: GlassConfig,
 ) {
     val d = GlassRadialMenuDefaults
     Box(
@@ -569,20 +566,20 @@ private fun GlassScope.RadialAnchor(
                 tint = colors.anchorColor.copy(alpha = d.AnchorTintAlpha),
                 group = group,
                 scale = state.anchorScale.value.coerceAtLeast(0f),
-                appearance = appearance,
+                config = appearance,
             ),
     )
 }
 
 @Composable
-private fun GlassScope.RadialItem(
+private fun RadialItem(
     state: GlassRadialMenuState,
     index: Int,
     item: GlassRadialMenuItem,
     colors: GlassRadialMenuColors,
     tintAlpha: Float,
-    group: GlassGroup,
-    appearance: GlassAppearance,
+    group: String,
+    appearance: GlassConfig,
 ) {
     val d = GlassRadialMenuDefaults
     val rest = state.restCenters.getOrNull(index) ?: return
@@ -643,11 +640,11 @@ private fun GlassScope.RadialItem(
             }
             .size(size)
             .glass(
-                corners = GlassCorners(corner),
+                cornerRadius = corner,
                 tint = lerp(colors.containerColor, colors.selectedContainerColor, s).copy(alpha = tintAlpha),
                 group = group,
                 scale = itemScale,
-                appearance = appearance,
+                config = appearance,
                 mergeRadius = merge,
             )
             // After .glass, so it fades the icon drawn on the glass.

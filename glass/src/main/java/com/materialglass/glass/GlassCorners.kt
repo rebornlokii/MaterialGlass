@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.glass
+package com.materialglass.glass
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.LayoutDirection
  * gives a stadium edge.
  */
 @Immutable
-data class GlassCorners(
+internal data class GlassCorners(
     val topStart: Dp,
     val topEnd: Dp,
     val bottomEnd: Dp,

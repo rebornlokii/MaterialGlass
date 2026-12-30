@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingToolbarColors
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Icon
@@ -63,19 +65,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import dev.supergooey.materialglass.R
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.sizedFor
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassGroup
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.glass
 import kotlin.math.round
 
 object GlassFloatingToolbarDefaults {
@@ -145,8 +142,8 @@ object GlassFloatingToolbarDefaults {
      * Baseline FAB's 56dp, or the 64dp pill next to a bigger one. The pill
      * and FAB merge, so they share one appearance.
      */
-    fun appearance(fabSize: GlassFabSize): GlassAppearance =
-        GlassAppearance().sizedFor(minOf(PillHeight, fabSize.containerSize))
+    fun appearance(fabSize: GlassFabSize): GlassConfig =
+        GlassConfig().sizedFor(minOf(PillHeight, fabSize.containerSize))
 
     /** Same as the media controls. */
     const val ExpansionStiffness = Spring.StiffnessVeryLow
@@ -179,7 +176,7 @@ object GlassFloatingToolbarDefaults {
     /** Fills the icon size the [GlassFabSize] gives it. */
     val FabIcon: @Composable () -> Unit = {
         Icon(
-            painter = painterResource(R.drawable.ic_add),
+            imageVector = Icons.Filled.Add,
             contentDescription = "Add",
             modifier = Modifier.fillMaxSize(),
         )
@@ -189,7 +186,7 @@ object GlassFloatingToolbarDefaults {
 /**
  * Glass remake of M3 Expressive's HorizontalFloatingToolbar with a trailing
  * FAB, moving like [GlassMediaControls]. The pill and the FAB share one
- * [GlassGroup] but are separate shapes at rest. When [showFab] changes, the
+ * shared glass batch but are separate shapes at rest. When [showFab] changes, the
  * FAB shoots out of (or slides back into) the pill's trailing end, bridged to
  * it mid-trip and pinched off at both ends, like the media controls' side
  * buttons out of the play button.
@@ -211,13 +208,13 @@ object GlassFloatingToolbarDefaults {
  * @param content the pill's buttons, usually [GlassToolbarItem]s.
  */
 @Composable
-fun GlassScope.GlassHorizontalFloatingToolbar(
+fun GlassHorizontalFloatingToolbar(
     showFab: Boolean,
     onFabClick: () -> Unit,
     modifier: Modifier = Modifier,
     colors: FloatingToolbarColors = GlassFloatingToolbarDefaults.colors(),
     fabSize: GlassFabSize = GlassFabSize.Baseline,
-    appearance: GlassAppearance = GlassFloatingToolbarDefaults.appearance(fabSize),
+    appearance: GlassConfig = GlassFloatingToolbarDefaults.appearance(fabSize),
     tintAlpha: Float = GlassFloatingToolbarDefaults.TintAlpha,
     travelMergeRadius: Dp = GlassFloatingToolbarDefaults.TravelMergeRadius,
     expansionStiffness: Float = GlassFloatingToolbarDefaults.ExpansionStiffness,
@@ -226,7 +223,7 @@ fun GlassScope.GlassHorizontalFloatingToolbar(
     content: @Composable RowScope.() -> Unit,
 ) {
     // Crisp at rest: the only merging is the FAB's own travel radius.
-    val group = remember { GlassGroup(mergeRadius = 0.dp) }
+    val group = remember { java.util.UUID.randomUUID().toString() }
     // 0 = tucked into the pill, 1 = out beside it. Bouncy, so it overshoots past 1.
     val expansion = remember { Animatable(if (showFab) 1f else 0f) }
     val press = remember { Animatable(0f) }
@@ -327,11 +324,11 @@ fun GlassScope.GlassHorizontalFloatingToolbar(
 
 /** The toolbar's pill: plain glass that doesn't react to presses. Its buttons do. */
 @Composable
-private fun GlassScope.GlassToolbarPill(
+private fun GlassToolbarPill(
     colors: FloatingToolbarColors,
     tintAlpha: Float,
-    group: GlassGroup,
-    appearance: GlassAppearance,
+    group: String,
+    appearance: GlassConfig,
     content: @Composable RowScope.() -> Unit,
 ) {
     val d = GlassFloatingToolbarDefaults
@@ -368,7 +365,7 @@ private fun GlassScope.GlassToolbarPill(
                 cornerRadius = d.PillHeight / 2,
                 tint = colors.toolbarContainerColor.copy(alpha = tintAlpha),
                 group = group,
-                appearance = appearance,
+                config = appearance,
             )
             // After .glass so it's recorded with the content the glass
             // overlay draws, keeping the buttons inside the pill when a FAB
@@ -583,7 +580,7 @@ fun GlassToolbarItem(
  * away behind the pill, with its icon gone before any blobbing.
  */
 @Composable
-private fun GlassScope.GlassToolbarFab(
+private fun GlassToolbarFab(
     enabled: Boolean,
     onClick: () -> Unit,
     expansion: Animatable<Float, *>,
@@ -593,8 +590,8 @@ private fun GlassScope.GlassToolbarFab(
     colors: FloatingToolbarColors,
     tintAlpha: Float,
     travelMergeRadius: Dp,
-    group: GlassGroup,
-    appearance: GlassAppearance,
+    group: String,
+    appearance: GlassConfig,
     icon: @Composable () -> Unit,
 ) {
     val d = GlassFloatingToolbarDefaults
@@ -622,11 +619,11 @@ private fun GlassScope.GlassToolbarFab(
     Box(
         modifier = Modifier
             .glass(
-                corners = GlassCorners(lerp(fabSize.corner, PressShape.corner(fabSize.containerSize), squish)),
+                cornerRadius = lerp(fabSize.corner, PressShape.corner(fabSize.containerSize), squish),
                 tint = colors.fabContainerColor.copy(alpha = tintAlpha),
                 group = group,
                 scale = 1f - shrink,
-                appearance = appearance,
+                config = appearance,
                 mergeRadius = travelMergeRadius * travel,
             )
             // After .glass, so it fades the icon drawn on the glass. Read in

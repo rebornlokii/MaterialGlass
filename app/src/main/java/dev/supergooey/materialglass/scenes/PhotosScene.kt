@@ -1,5 +1,8 @@
 package dev.supergooey.materialglass.scenes
 
+import com.materialglass.glass.GlassEffect
+import com.materialglass.glass.glass
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -72,17 +75,15 @@ import androidx.compose.ui.unit.lerp
 import coil3.compose.AsyncImage
 import com.materialkolor.PaletteStyle
 import dev.supergooey.materialglass.R
-import dev.supergooey.materialglass.components.GlassFabMenu
-import dev.supergooey.materialglass.components.GlassFabMenuItem
-import dev.supergooey.materialglass.components.GlassIconButton
-import dev.supergooey.materialglass.components.GlassIconButtonWidth
-import dev.supergooey.materialglass.components.GlassSplitButton
-import dev.supergooey.materialglass.components.GlassSplitButtonDefaults
-import dev.supergooey.materialglass.components.GlassButtonSize
-import dev.supergooey.materialglass.components.PressShape
-import dev.supergooey.materialglass.components.PressSpring
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.components.GlassFabMenu
+import com.materialglass.components.GlassFabMenuItem
+import com.materialglass.components.GlassIconButton
+import com.materialglass.components.GlassIconButtonWidth
+import com.materialglass.components.GlassSplitButton
+import com.materialglass.components.GlassSplitButtonDefaults
+import com.materialglass.components.GlassButtonSize
+import com.materialglass.components.PressShape
+import com.materialglass.components.PressSpring
 import kotlin.math.roundToInt
 import dev.supergooey.materialglass.ui.theme.SharedTheme
 import dev.supergooey.materialglass.ui.theme.ThemeSettings
@@ -197,7 +198,7 @@ private fun PhotosScreen(
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    GlassScope(modifier = modifier.fillMaxSize()) {
+    GlassEffect(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -370,7 +371,7 @@ private fun PhotoCell(@DrawableRes res: Int, selected: Boolean) {
  * it leaves.
  */
 @Composable
-private fun GlassScope.ClearSelectionPill(count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ClearSelectionPill(count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     var lastCount by remember { mutableIntStateOf(0) }
     if (count != null) lastCount = count
     val visible = count != null
@@ -407,7 +408,7 @@ private fun GlassScope.ClearSelectionPill(count: Int?, onClick: () -> Unit, modi
  * calm springs. [scale] shrinks the glass (and fades its content) away.
  */
 @Composable
-private fun GlassScope.GlassPressable(
+private fun GlassPressable(
     onClick: () -> Unit,
     restCorner: Dp,
     modifier: Modifier = Modifier,
@@ -440,10 +441,10 @@ private fun GlassScope.GlassPressable(
                 }
             }
             .glass(
-                corners = GlassCorners(lerp(restCorner, PressShape.corner(BarHeight), squish)),
+                cornerRadius = lerp(restCorner, PressShape.corner(BarHeight), squish),
                 tint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = GlassSplitButtonDefaults.TintAlpha),
                 scale = scale.coerceAtLeast(0f),
-                appearance = GlassSplitButtonDefaults.appearance(BarSize),
+                config = GlassSplitButtonDefaults.appearance(BarSize),
             )
             .graphicsLayer { alpha = scale.coerceIn(0f, 1f) }
             .clickable(

@@ -1,4 +1,4 @@
-package dev.supergooey.materialglass.components
+package com.materialglass.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -67,11 +67,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
-import dev.supergooey.materialglass.glass.GlassAppearance
-import dev.supergooey.materialglass.glass.sizedFor
-import dev.supergooey.materialglass.glass.GlassCorners
-import dev.supergooey.materialglass.glass.GlassGroup
-import dev.supergooey.materialglass.glass.GlassScope
+import com.materialglass.glass.GlassConfig
+import com.materialglass.glass.glass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -170,7 +167,7 @@ object GlassFabMenuDefaults {
      * at 56dp. The whole menu merges, so it shares one appearance, and a
      * Medium or Large FAB takes theirs.
      */
-    val Appearance = GlassAppearance().sizedFor(ItemHeight)
+    val Appearance = GlassConfig().sizedFor(ItemHeight)
 
     /** Bouncy out, calm in, as in the media controls. */
     fun expansionSpec(expanding: Boolean, stiffness: Float = Spring.StiffnessVeryLow): AnimationSpec<Float> = spring(
@@ -241,13 +238,12 @@ private const val MaxItems = 6
  */
 @Stable
 class GlassFabMenuScope internal constructor(
-    internal val glassScope: GlassScope,
-    internal val group: GlassGroup,
+    internal val group: String,
     internal val state: GlassFabMenuState,
     internal val expanded: Boolean,
     internal val onExpandedChange: (Boolean) -> Unit,
     internal val colors: GlassFabMenuColors,
-    internal val appearance: GlassAppearance,
+    internal val appearance: GlassConfig,
     internal val tintAlpha: Float,
     internal val travelMergeRadius: Dp,
 )
@@ -379,7 +375,7 @@ internal class GlassFabMenuItemSlot {
  * the button and the item below it, pinches off, then unrolls toward the
  * leading edge into a labeled pill. Out bottom first on a bouncy spring, in
  * top first on a calm one, where they blob back into the button and shrink
- * away. Every piece shares one [GlassGroup].
+ * away. Every piece shares one glass batch.
  *
  * The menu's size is the fully expanded stack's, so place it with a
  * bottom-end alignment: the FAB stays put and the items grow upward. Items
@@ -389,13 +385,13 @@ internal class GlassFabMenuItemSlot {
  * neighbors at the midpoint of its trip out or in.
  */
 @Composable
-fun GlassScope.GlassFabMenu(
+fun GlassFabMenu(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     colors: GlassFabMenuColors = GlassFabMenuDefaults.primaryColors(),
     fabSize: GlassFabSize = GlassFabSize.Medium,
-    appearance: GlassAppearance = GlassFabMenuDefaults.Appearance,
+    appearance: GlassConfig = GlassFabMenuDefaults.Appearance,
     travelMergeRadius: Dp = GlassFabMenuDefaults.TravelMergeRadius,
     tintAlpha: Float = GlassFabMenuDefaults.TintAlpha,
     staggerDelayMillis: Long = GlassFabMenuDefaults.StaggerDelayMillis,
@@ -403,7 +399,7 @@ fun GlassScope.GlassFabMenu(
     fabIcon: @Composable (progress: () -> Float) -> Unit = GlassFabMenuDefaults.AddToCloseIcon,
     content: @Composable GlassFabMenuScope.() -> Unit,
 ) {
-    val group = remember { GlassGroup(mergeRadius = 0.dp) }
+    val group = remember { java.util.UUID.randomUUID().toString() }
     val state = remember { GlassFabMenuState() }
     SideEffect {
         state.fabSize = fabSize
@@ -433,10 +429,9 @@ fun GlassScope.GlassFabMenu(
     }
 
     val scope = remember(
-        this, group, state, expanded, colors, appearance, tintAlpha, travelMergeRadius,
+        group, state, expanded, colors, appearance, tintAlpha, travelMergeRadius,
     ) {
         GlassFabMenuScope(
-            glassScope = this,
             group = group,
             state = state,
             expanded = expanded,
@@ -636,16 +631,16 @@ fun GlassFabMenuScope.GlassFabMenuItem(
         }
     }
 
-    with(glassScope) {
+    run {
         Box(
             modifier = modifier
                 .layoutId(slot)
                 .glass(
-                    corners = GlassCorners(lerp(GlassFabMenuDefaults.ItemCorner, PressShape.corner(GlassFabMenuDefaults.ItemHeight), squish)),
+                    cornerRadius = lerp(GlassFabMenuDefaults.ItemCorner, PressShape.corner(GlassFabMenuDefaults.ItemHeight), squish),
                     tint = colors.itemContainerColor.copy(alpha = tintAlpha),
                     group = group,
                     scale = 1f - shrink,
-                    appearance = appearance,
+                    config = appearance,
                     mergeRadius = travelMergeRadius * travel,
                 )
                 // After .glass, so it fades the content drawn on the glass.
@@ -764,7 +759,7 @@ private suspend fun PointerInputScope.sweepPress(
  * Pressing the bottom item squishes it.
  */
 @Composable
-private fun GlassScope.GlassToggleFab(
+private fun GlassToggleFab(
     expanded: Boolean,
     onClick: () -> Unit,
     progress: Animatable<Float, *>,
@@ -774,8 +769,8 @@ private fun GlassScope.GlassToggleFab(
     fabSize: GlassFabSize,
     colors: GlassFabMenuColors,
     tintAlpha: Float,
-    group: GlassGroup,
-    appearance: GlassAppearance,
+    group: String,
+    appearance: GlassConfig,
     icon: @Composable (progress: () -> Float) -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -827,10 +822,10 @@ private fun GlassScope.GlassToggleFab(
                 }
             }
             .glass(
-                corners = GlassCorners(corner),
+                cornerRadius = corner,
                 tint = tint,
                 group = group,
-                appearance = appearance,
+                config = appearance,
             )
             .semantics {
                 contentDescription = "Toggle menu"
